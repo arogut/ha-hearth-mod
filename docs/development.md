@@ -72,7 +72,7 @@ The check reports missing, outdated, extra and empty keys, placeholders that dif
 
 ### Hook and CI
 
-`just hooks` points Git at `.githooks/`. Its pre-commit hook runs when a commit touches translation files or their scripts, and checks the staged versions of the translation files with the flags of `pnpm check:translations`. It needs only Node.js. Nothing installs the hook for you.
+`just hooks` points Git at `.githooks/`. Its pre-commit hook runs when a commit touches translation files or their scripts, and checks the staged versions of the translation files with the flags of `pnpm check:translations`. It needs only Node.js. The commit-msg hook rejects subjects that are not Conventional Commits. Nothing installs the hooks for you.
 
 CI runs `pnpm check:translations` as well. Both pass `--warn-only`, so missing and outdated translations only warn, while every other issue fails. `pnpm check:translations:release` runs the full check, and publishing a GitHub release runs it before building the image, so a release with an incomplete locale fails.
 

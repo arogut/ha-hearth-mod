@@ -6,6 +6,9 @@ updates:
       interval: 'monthly'
     cooldown:
       default-days: 3
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'
     versioning-strategy: 'increase'
     ignore:
       # 6.65.7 is CodeMirror 5.65.7 published under a 6.x number, so it wins
@@ -18,3 +21,6 @@ updates:
       interval: 'monthly'
     cooldown:
       default-days: 3
+    commit-message:
+      prefix: 'chore'
+      include: 'scope'

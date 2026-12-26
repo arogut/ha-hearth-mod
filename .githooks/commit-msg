@@ -1,0 +1,9 @@
+#!/bin/sh
+# Enabled by `pnpm install`. Rejects subjects that are not Conventional Commits.
+# Git's own merge, revert, fixup and squash subjects pass.
+
+head -n1 "$1" |
+	grep -qE '^((feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: .+|(Merge|Revert|fixup!|squash!) .+)' && exit 0
+
+echo 'Commit subject must follow Conventional Commits, for example "fix(hearth): ..."' >&2
+exit 1

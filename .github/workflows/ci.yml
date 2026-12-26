@@ -1,10 +1,17 @@
 name: CI
 
+# master pushes and releases run these through docker-publish.yml, which publishes only if they pass
 on:
-  push:
-    branches: [master]
   pull_request:
     branches: [master]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   checks:
@@ -12,15 +19,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      # A job skipped by a path filter would leave this required check unreported or
+      # unformatted Markdown unnoticed, so docs-only pull requests still install and lint.
+      - name: Find out whether code changed
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          code=true
+          if [ "$EVENT" = pull_request ]; then
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            printf '%s\n' "$files" |
+              grep -qvE '\.md$|^(docs|openspec|\.agents|\.claude|\.gemini|\.githooks|\.github/ISSUE_TEMPLATE)/|^LICENSE$' ||
+              code=false
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: pnpm
@@ -29,33 +54,44 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Type check
+        if: steps.scope.outputs.code == 'true'
         run: pnpm check
 
       - name: Import boundary check
+        if: steps.scope.outputs.code == 'true'
         run: pnpm check:boundaries
+
       - name: Style tokens
+        if: steps.scope.outputs.code == 'true'
         run: pnpm check:style
 
       - name: Translations
+        if: steps.scope.outputs.code == 'true'
         run: pnpm check:translations
 
       - name: Hearth accessibility check
+        if: steps.scope.outputs.code == 'true'
         run: pnpm check:hearth-a11y
 
       - name: Test
+        if: steps.scope.outputs.code == 'true'
         run: pnpm test
 
       - name: Lint
         run: pnpm lint
 
       - name: Build
+        if: steps.scope.outputs.code == 'true'
         run: pnpm build
 
       - name: Bundle budget
+        if: steps.scope.outputs.code == 'true'
         run: pnpm check:bundle
 
       - name: Install Playwright browser
+        if: steps.scope.outputs.code == 'true'
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Browser smoke test
+        if: steps.scope.outputs.code == 'true'
         run: pnpm test:e2e

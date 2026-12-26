@@ -18,21 +18,21 @@ Hearth uses semantic versions without a `v` prefix. `package.json` and the relea
 
 A beta is a release candidate for the next version. Tag it `X.Y.Z-beta.N`, starting at `1`, set the same version in `package.json`, and publish the GitHub release with "Set as a pre-release" checked. Prereleases get no `CHANGELOG.md` entry; put their notes in the GitHub release body. The stable `X.Y.Z` entry lists every change since the previous stable release. A beta never moves `latest`.
 
-Edge needs no release steps. Every push to `master` updates the `edge` image. The edge add-on checks `master` nightly and builds the latest commit if its CI run passed.
+Edge needs no release steps. Every push to `master` updates the `edge` image once the CI checks pass. Pushes that change only docs or agent files publish nothing. The edge add-on checks `master` nightly and builds the latest commit if its CI run passed.
 
 ## Changelog
 
 `CHANGELOG.md` follows [Common Changelog](https://common-changelog.org/). Each stable release gets an entry, written at release time. There is no Unreleased section, and betas get no entry.
 
-- Heading: `## [VERSION] - YYYY-MM-DD`, newest first, with a reference link at the bottom of the file: `[VERSION]: https://github.com/arogut/ha-hearth/releases/tag/VERSION`.
+- Heading: `## [VERSION] - YYYY-MM-DD`, newest first, with a reference link at the bottom of the file: `[VERSION]: https://github.com/arogut/ha-hearth-mod/releases/tag/VERSION`.
 - Groups, as third-level headings in this order and only when they have entries: `Changed`, `Added`, `Removed`, `Fixed`.
-- Each change is one list item in the imperative ("Fix", "Add", "Show"), readable without its heading, followed by its commit or pull request references: ``([`53bd922`](https://github.com/arogut/ha-hearth/commit/53bd922))`` or `([#16](https://github.com/arogut/ha-hearth/pull/16))`.
+- Each change is one list item in the imperative ("Fix", "Add", "Show"), readable without its heading, followed by its commit or pull request references: ``([`53bd922`](https://github.com/arogut/ha-hearth-mod/commit/53bd922))`` or `([#16](https://github.com/arogut/ha-hearth-mod/pull/16))`.
 - Prefix breaking changes with `**Breaking:**` and list them first in their group. During `0.x` this includes configuration and document format changes.
 - Leave out changes users do not see: dotfiles, CI, dev dependencies, test-only and formatting-only changes.
 
 ## Docker image
 
-`.github/workflows/docker-publish.yml` builds `linux/amd64` and `linux/arm64` images and pushes them to `ghcr.io/arogut/ha-hearth` with the tags listed under [Channels](#channels). A manual run from a branch tags the image with the branch name.
+`.github/workflows/docker-publish.yml` builds `linux/amd64` and `linux/arm64` images and pushes them to `ghcr.io/arogut/ha-hearth-mod` with the tags listed under [Channels](#channels). A manual run from a branch tags the image with the branch name.
 
 ## Add-on
 

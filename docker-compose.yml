@@ -2,7 +2,7 @@ services:
   ha-hearth:
     build: .
     container_name: ha-hearth
-    image: ghcr.io/knowald/ha-hearth
+    image: ghcr.io/arogut/ha-hearth
     volumes:
       # Mount data directory for persistent dashboard configurations
       # Update this path to your desired data directory

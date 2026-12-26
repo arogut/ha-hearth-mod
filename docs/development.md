@@ -5,7 +5,7 @@
 Requires Node.js 22 or newer and pnpm 10 or newer.
 
 ```sh
-git clone https://github.com/knowald/ha-hearth.git
+git clone https://github.com/arogut/ha-hearth.git
 cd ha-hearth
 pnpm install --frozen-lockfile
 cp .env.example .env

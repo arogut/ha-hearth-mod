@@ -77,21 +77,21 @@ The repository also offers Hearth (beta) and Hearth (edge); see the [app channel
 
 ### Docker
 
-Prebuilt images are published to `ghcr.io/arogut/ha-hearth`. Use `latest` for stable releases, a version such as `0.13.0` to pin one, `beta` for prereleases or `edge` for the development branch:
+Prebuilt images are published to `ghcr.io/arogut/ha-hearth-mod`. Use `latest` for stable releases, a version such as `0.13.0` to pin one, `beta` for prereleases or `edge` for the development branch:
 
 ```sh
 docker run -d --name hearth --restart unless-stopped \
   -p 5050:5050 \
   -v "$PWD/data:/app/data" \
   -e HASS_URL=http://homeassistant.local:8123 \
-  ghcr.io/arogut/ha-hearth:latest
+  ghcr.io/arogut/ha-hearth-mod:latest
 ```
 
 To build from source with Docker Compose instead:
 
 ```sh
-git clone https://github.com/arogut/ha-hearth.git
-cd ha-hearth
+git clone https://github.com/arogut/ha-hearth-mod.git
+cd ha-hearth-mod
 cp .env.docker.example .env.docker
 # Set HASS_URL in .env.docker
 docker compose --env-file .env.docker up -d --build
@@ -104,8 +104,8 @@ Both listen on port 5050 and keep the configuration in `./data` by default.
 Requires Node.js 22 or newer and pnpm 10 or newer.
 
 ```sh
-git clone https://github.com/arogut/ha-hearth.git
-cd ha-hearth
+git clone https://github.com/arogut/ha-hearth-mod.git
+cd ha-hearth-mod
 pnpm install --frozen-lockfile
 pnpm build
 HASS_URL=http://homeassistant.local:8123 PORT=5050 node server.js

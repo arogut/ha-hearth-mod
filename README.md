@@ -2,6 +2,9 @@
 
 # Hearth
 
+> [!NOTE]
+> This is a fork for private use. For stable versions, use the original [ha-hearth](https://github.com/knowald/ha-hearth).
+
 Hearth is a dashboard for Home Assistant, made for wall tablets and usable on phones and desktops. It runs as its own app next to Home Assistant. You arrange rooms, devices, weather and calendars with a visual editor.
 
 I built Hearth for the tablet on my wall. A wall screen stays on all day, so Hearth has a sleep screen, a night theme and an edit lock against stray taps. Each screen keeps its own settings.
@@ -74,20 +77,20 @@ The repository also offers Hearth (beta) and Hearth (edge); see the [app channel
 
 ### Docker
 
-Prebuilt images are published to `ghcr.io/knowald/ha-hearth`. Use `latest` for stable releases, a version such as `0.13.0` to pin one, `beta` for prereleases or `edge` for the development branch:
+Prebuilt images are published to `ghcr.io/arogut/ha-hearth`. Use `latest` for stable releases, a version such as `0.13.0` to pin one, `beta` for prereleases or `edge` for the development branch:
 
 ```sh
 docker run -d --name hearth --restart unless-stopped \
   -p 5050:5050 \
   -v "$PWD/data:/app/data" \
   -e HASS_URL=http://homeassistant.local:8123 \
-  ghcr.io/knowald/ha-hearth:latest
+  ghcr.io/arogut/ha-hearth:latest
 ```
 
 To build from source with Docker Compose instead:
 
 ```sh
-git clone https://github.com/knowald/ha-hearth.git
+git clone https://github.com/arogut/ha-hearth.git
 cd ha-hearth
 cp .env.docker.example .env.docker
 # Set HASS_URL in .env.docker
@@ -101,7 +104,7 @@ Both listen on port 5050 and keep the configuration in `./data` by default.
 Requires Node.js 22 or newer and pnpm 10 or newer.
 
 ```sh
-git clone https://github.com/knowald/ha-hearth.git
+git clone https://github.com/arogut/ha-hearth.git
 cd ha-hearth
 pnpm install --frozen-lockfile
 pnpm build

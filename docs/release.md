@@ -18,7 +18,7 @@ Hearth uses semantic versions without a `v` prefix. `package.json` and the relea
 
 A beta is a release candidate for the next version. Tag it `X.Y.Z-beta.N`, starting at `1`, set the same version in `package.json`, and publish the GitHub release with "Set as a pre-release" checked. Prereleases get no `CHANGELOG.md` entry; put their notes in the GitHub release body. The stable `X.Y.Z` entry lists every change since the previous stable release. A beta never moves `latest`.
 
-Edge needs no release steps. Every push to `master` updates the `edge` image once the CI checks pass. The edge add-on checks `master` nightly and builds the latest commit if its CI run passed.
+Edge needs no release steps. Every push to `master` updates the `edge` image once the CI checks pass. Pushes that change only docs or agent files publish nothing. The edge add-on checks `master` nightly and builds the latest commit if its CI run passed.
 
 ## Changelog
 

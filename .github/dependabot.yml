@@ -4,6 +4,8 @@ updates:
     directory: '/'
     schedule:
       interval: 'monthly'
+    cooldown:
+      default-days: 3
     versioning-strategy: 'increase'
     ignore:
       # 6.65.7 is CodeMirror 5.65.7 published under a 6.x number, so it wins
@@ -14,3 +16,5 @@ updates:
     directory: '/'
     schedule:
       interval: 'monthly'
+    cooldown:
+      default-days: 3

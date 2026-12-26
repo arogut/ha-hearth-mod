@@ -1,5 +1,5 @@
 #!/bin/sh
-# Opt in with `just hooks`. Rejects subjects that are not Conventional Commits.
+# Enabled by `pnpm install`. Rejects subjects that are not Conventional Commits.
 # Git's own merge, revert, fixup and squash subjects pass.
 
 head -n1 "$1" |

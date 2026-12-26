@@ -1,5 +1,5 @@
 #!/bin/sh
-# Opt in with `just hooks`. When a commit touches translations or the scripts
+# Enabled by `pnpm install`. When a commit touches translations or the scripts
 # that check them, checks the staged translation files, so changes left
 # unstaged in the working tree neither hide nor cause a failure.
 

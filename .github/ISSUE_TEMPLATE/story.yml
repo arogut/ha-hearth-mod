@@ -1,0 +1,46 @@
+name: Story
+description: A feature or improvement from a user's point of view
+labels: [story]
+body:
+  - type: textarea
+    id: user-story
+    attributes:
+      label: User Story
+      placeholder: |
+        As a [type of user],
+        I want [goal],
+        So that [benefit].
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What Hearth does today, what is missing and what is out of scope. For a new card or look, read the [design rules](https://github.com/arogut/ha-hearth-mod/blob/master/docs/design.md) first.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance Criteria
+      description: Behavior you can observe.
+      placeholder: '- [ ] ...'
+    validations:
+      required: true
+
+  - type: textarea
+    id: mockups
+    attributes:
+      label: Mockups / Wireframes
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context

@@ -25,3 +25,6 @@ logs
 !/e2e/fixture-matrix/data/hearth.yaml
 /matrix-output
 /.pnpm-store/
+
+
+.ha_token

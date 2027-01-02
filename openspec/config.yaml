@@ -1,24 +1,36 @@
 schema: spec-driven
 skillsScope: project
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Read docs/design.md and src/lib/Hearth/README.md before planning any UI change.
+  Wall tablets are shared by several people. Actions that need protection or a
+  Home Assistant administrator belong in the admin panel, behind its PIN.
+  Everything else stays open.
+  The browser never receives a PIN or the server's administrator token.
+  Editors reuse the controls Hearth already has in src/lib/Hearth/edit/. Entities
+  are chosen with the existing entity list and picker, and states are entered as
+  in the entities card editor. Do not add a new way to pick or configure things
+  that an existing control covers; share the control instead of copying it.
+  The user decides which entities a card, widget or button uses and how it
+  behaves. Do not guess it from the entity or its type, and do not rule entities
+  out. Offer a setting with a sensible default instead of fixed behavior.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - Name the GitHub issue, and list what is out of scope
+    - If the issue leaves a visible behavior open, ask before writing the proposal
+    - Do not add features the issue does not ask for. If it fixes a behavior that users may want differently, ask whether it should be a setting
+    - A new card has a version that fits one column of an existing page, next to other cards. Larger views open over the dashboard and never require a page of their own
+  specs:
+    - Cover every state in "States every card draws" in docs/design.md that applies
+    - Cover edit mode, keyboard use, and phone and tablet widths for UI changes
+    - Existing hearth.yaml files keep working and look the same, unless the issue says otherwise
+    - When behavior must stay "as before", describe that behavior as a scenario
+  tasks:
+    - Include unit tests, and a browser test for each new editor or flow
+    - Include the docs page that describes the changed behavior
+    - Add new text to the English translation file only
+    - End with the checks from docs/development.md that cover the change
 
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.

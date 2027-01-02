@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { clickEditEntry } from './edit-entry';
 
 /*
  * The quick editing paths: a tap opens a card's editor, the sheets duplicate
@@ -65,7 +66,7 @@ async function startEditing(page: Page, { phone = false } = {}) {
 			.click();
 		await page.getByRole('button', { name: 'Edit dashboard' }).click();
 	} else {
-		await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+		await clickEditEntry(page);
 	}
 	await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
 }

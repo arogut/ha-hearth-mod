@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { clickEditEntry, menuButton } from './edit-entry';
 
 /*
  * Unsaved work survives the accidental ways out: a backdrop tap, a reload, a
@@ -16,7 +17,7 @@ async function open(page: Page) {
 }
 
 async function startEditing(page: Page) {
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
 }
 
@@ -87,7 +88,7 @@ test('the browser asks before a reload drops unsaved edits', async ({ page }) =>
 	});
 	await page.reload();
 	expect(dialogs).toEqual(['beforeunload']);
-	await expect(page.getByRole('button', { name: 'Edit Hearth configuration' })).toBeVisible();
+	await expect(menuButton(page)).toBeVisible();
 });
 
 test('the browser also asks while a sheet holds typed changes', async ({ page }) => {
@@ -158,7 +159,7 @@ test('offers a reload before editing a configuration saved elsewhere', async ({
 }) => {
 	await open(page);
 	await saveElsewhere(request, 10);
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	const confirm = page.getByRole('alertdialog');
 	await expect(confirm).toContainText('Newer configuration saved');
 	await confirm.getByRole('button', { name: 'Edit anyway' }).click();
@@ -175,7 +176,7 @@ test('Reload in the newer-configuration prompt reloads the page every time', asy
 	// which used to abort the reload and leave this page in place
 	for (let attempt = 0; attempt < 3; attempt++) {
 		await page.evaluate(() => ((window as unknown as { stale: boolean }).stale = true));
-		await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+		await clickEditEntry(page);
 		const confirm = page.getByRole('alertdialog');
 		await expect(confirm).toContainText('Newer configuration saved');
 		await confirm.getByRole('button', { name: 'Reload' }).click();

@@ -735,9 +735,11 @@
 		top: var(--h-shift-y, 0px);
 	}
 
+	/* Margins for the same reason: both hold the menu's fixed popover. */
 	.pixel-shifting :global(.edit-entry),
 	.pixel-shifting :global(.phone-bar) {
-		translate: var(--h-shift-x, 0px) var(--h-shift-y, 0px);
+		margin: 0 calc(-1 * var(--h-shift-x, 0px)) calc(-1 * var(--h-shift-y, 0px))
+			var(--h-shift-x, 0px);
 	}
 
 	.layout[data-rail='right'] {

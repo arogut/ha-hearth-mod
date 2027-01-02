@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { clickEditEntry } from '../edit-entry';
 
 /*
  * Renders the review matrix. Each scene is a named setup on the page; every
@@ -43,7 +44,7 @@ async function longPress(page: Page, name: RegExp) {
 }
 
 async function enterEdit(page: Page) {
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.waitForTimeout(300);
 }
 

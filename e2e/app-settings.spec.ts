@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { clickEditEntry } from './edit-entry';
 
 const file = new URL('./fixture/data/configuration.yaml', import.meta.url);
 const fixture = readFileSync(file, 'utf8');
@@ -45,7 +46,7 @@ test.describe('companion app authentication', () => {
 
 test('two application settings saves use successive revisions', async ({ page }) => {
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	const revisions: number[] = [];
 	const sheet = await openServerSettings(page);
 	for (let i = 0; i < 2; i++) {
@@ -83,7 +84,7 @@ test.describe('write access', () => {
 		const regular = fixture.replace(/^token:.*$/m, 'token: e2e-regular-user-token');
 		writeFileSync(file, regular);
 		await page.goto('/');
-		await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+		await clickEditEntry(page);
 		const sheet = await openServerSettings(page);
 		await toggleCustomJs(sheet);
 		const before = readFileSync(file, 'utf8');
@@ -118,7 +119,7 @@ test.describe('write access', () => {
 			});
 		}, FAKE_HASS);
 		await page.goto('/');
-		await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+		await clickEditEntry(page);
 		const sheet = await openServerSettings(page);
 		await toggleCustomJs(sheet);
 		const response = page.waitForResponse((response) =>

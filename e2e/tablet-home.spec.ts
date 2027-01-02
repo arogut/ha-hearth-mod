@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { clickEditEntry } from './edit-entry';
 
 /*
  * The tablet home: the rail clock's small day period, the page header's
@@ -66,7 +67,7 @@ test('the page header shows plain readings that the page editor lists', async ({
 		useInnerText: true
 	});
 
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await header.locator('[role="button"]').click();
 	const sheet = page.getByRole('dialog', { name: 'Edit page' });
 	await expect(sheet.getByText('Header readings')).toBeVisible();

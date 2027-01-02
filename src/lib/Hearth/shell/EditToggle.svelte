@@ -19,13 +19,13 @@
 	import { preloadEditMode } from '../editLoader';
 
 	/*
-	 * Floating at the rail's foot, or with `menu` behind a More button in the
-	 * phone's bottom bar. Either way this component owns the edit lock, the
-	 * revision check and the PIN prompt, so closing the menu loses none of it.
+	 * One button with a menu: Settings, floating at the rail's foot, or with
+	 * `menu` More in the phone's bottom bar. This component owns the edit lock,
+	 * the revision check and the PIN prompt, so closing the menu loses none of it.
 	 */
 	let { menu = false }: { menu?: boolean } = $props();
 	let menuOpen = $state(false);
-	let moreButton = $state<HTMLButtonElement | undefined>();
+	let trigger = $state<HTMLButtonElement | undefined>();
 
 	// the toggle sits at the rail's foot, so a lone right rail takes it along
 	let toggleRight = $derived(railPositionOf($hearthConfig) === 'right');
@@ -135,7 +135,7 @@
 	});
 </script>
 
-{#snippet editButton(label: string)}
+{#snippet editButton()}
 	<button
 		type="button"
 		class="edit-toggle pressable"
@@ -143,7 +143,7 @@
 		class:holding
 		class:busy={checkingRevision}
 		aria-busy={checkingRevision}
-		aria-label={label}
+		aria-label={$lang('hearth_edit_dashboard')}
 		onclick={handleClick}
 		onpointerenter={warmEditMode}
 		onfocus={warmEditMode}
@@ -159,61 +159,48 @@
 		onkeyup={(event) => isActivation(event) && endHold()}
 	>
 		<Icon name="edit" size={ICON.control} />
-		<span>{hint ? $lang('hearth_hold_to_edit') : label}</span>
+		<span>{hint ? $lang('hearth_hold_to_edit') : $lang('hearth_edit_dashboard')}</span>
 	</button>
 {/snippet}
 
-{#snippet loadError()}
-	{#if loadFailed}
-		<span class="load-error" role="alert">{$lang('hearth_could_not_load_component')}</span>
-	{/if}
-{/snippet}
-
-{#if menu}
+{#snippet settingsMenu(icon: string, label: string)}
 	<button
 		type="button"
-		class="more pressable"
-		aria-label={$lang('hearth_more')}
+		class="trigger pressable"
+		aria-label={label}
+		title={menu ? undefined : label}
 		aria-haspopup="true"
 		aria-expanded={menuOpen}
-		bind:this={moreButton}
+		bind:this={trigger}
 		onpointerenter={warmEditMode}
 		onfocus={warmEditMode}
 		onclick={() => (menuOpen = !menuOpen)}
 	>
-		<Icon name="more_horiz" size={ICON.control} />
+		<Icon name={icon} size={ICON.control} />
 	</button>
-	{#if menuOpen && moreButton}
-		<AnchoredPopover anchor={moreButton} onclose={() => (menuOpen = false)}>
+	{#if menuOpen && trigger}
+		<AnchoredPopover anchor={trigger} onclose={() => (menuOpen = false)}>
 			<div class="menu">
 				{#if !$hearthLoadError}
-					{@render editButton($lang('hearth_edit_dashboard'))}
+					{@render editButton()}
 				{/if}
 				<button type="button" class="screen-toggle pressable" onclick={openScreenSheet}>
 					<Icon name="display_settings" size={ICON.control} />
 					<span>{$lang('hearth_screen_settings')}</span>
 				</button>
-				{@render loadError()}
+				{#if loadFailed}
+					<span class="load-error" role="alert">{$lang('hearth_could_not_load_component')}</span>
+				{/if}
 			</div>
 		</AnchoredPopover>
 	{/if}
+{/snippet}
+
+{#if menu}
+	{@render settingsMenu('more_horiz', $lang('hearth_more'))}
 {:else}
 	<div class="edit-entry" class:right={toggleRight}>
-		{#if !$hearthLoadError}
-			{@render editButton($lang('hearth_edit_configuration'))}
-		{/if}
-		<button
-			type="button"
-			class="screen-toggle pressable"
-			aria-label={$lang('hearth_this_screen')}
-			title={$lang('hearth_this_screen')}
-			onpointerenter={warmEditMode}
-			onfocus={warmEditMode}
-			onclick={openScreenSheet}
-		>
-			<Icon name="display_settings" size={ICON.control} />
-		</button>
-		{@render loadError()}
+		{@render settingsMenu('settings', $lang('settings'))}
 	</div>
 {/if}
 
@@ -234,16 +221,12 @@
 {/if}
 
 <style>
-	/* a labeled row at the rail's foot rather than an anonymous floating pencil */
 	.edit-entry {
 		position: absolute;
 		/* the insets clear an installed app's home indicator and a landscape cutout */
 		left: calc(14px + var(--h-pad-x) + var(--h-safe-left));
 		bottom: calc(14px + var(--h-pad-y) + var(--h-safe-bottom));
 		z-index: var(--h-layer-bar);
-		display: flex;
-		align-items: center;
-		gap: 6px;
 	}
 
 	/* see breakpoints.ts: folded, there is no rail column to follow */
@@ -251,34 +234,10 @@
 		.edit-entry.right {
 			left: auto;
 			right: calc(14px + var(--h-pad-x) + var(--h-safe-right));
-			flex-direction: row-reverse;
 		}
 	}
 
-	.edit-toggle,
-	.screen-toggle {
-		position: relative;
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		padding: 12px 16px;
-		border-radius: var(--h-radius-sm);
-		color: var(--h-text-4);
-		font-size: var(--h-type-body);
-		cursor: pointer;
-		opacity: 0.75;
-		border: 0;
-		background: rgb(var(--h-surface-rgb) / calc(0.035 * var(--h-fill-scale)));
-		font-family: inherit;
-		overflow: hidden;
-		-webkit-touch-callout: none;
-	}
-
-	.edit-entry .screen-toggle {
-		padding: 12px;
-	}
-
-	.more {
+	.trigger {
 		flex: none;
 		display: flex;
 		align-items: center;
@@ -292,7 +251,36 @@
 		cursor: pointer;
 	}
 
-	.more[aria-expanded='true'] {
+	/* over the page rather than in a bar, so it needs a surface of its own */
+	.edit-entry .trigger {
+		width: var(--h-touch-target);
+		height: var(--h-touch-target);
+		border-radius: var(--h-radius-sm);
+		background: rgb(var(--h-surface-rgb) / calc(0.035 * var(--h-fill-scale)));
+		color: var(--h-text-4);
+	}
+
+	.edit-toggle,
+	.screen-toggle {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 48px;
+		padding: 12px 16px;
+		border-radius: var(--h-radius-sm);
+		color: var(--h-text-2);
+		font-size: var(--h-type-body);
+		cursor: pointer;
+		border: 0;
+		background: none;
+		font-family: inherit;
+		overflow: hidden;
+		-webkit-touch-callout: none;
+	}
+
+	.trigger[aria-expanded='true'],
+	.edit-entry .trigger[aria-expanded='true'] {
 		background: rgb(var(--h-surface-rgb) / calc(0.08 * var(--h-fill-scale)));
 	}
 
@@ -300,15 +288,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 4px;
-	}
-
-	/* full-width rows in the menu, readable without the floating translucency */
-	.menu .edit-toggle,
-	.menu .screen-toggle {
-		min-height: 48px;
-		opacity: 1;
-		color: var(--h-text-2);
-		background: none;
 	}
 
 	.load-error {
@@ -351,8 +330,8 @@
 
 	@media (hover: hover) {
 		.edit-toggle:hover,
-		.screen-toggle:hover {
-			opacity: 1;
+		.screen-toggle:hover,
+		.edit-entry .trigger:hover {
 			color: var(--h-text-3);
 			background: rgb(var(--h-surface-rgb) / calc(0.06 * var(--h-fill-scale)));
 		}

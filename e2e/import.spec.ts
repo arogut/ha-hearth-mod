@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { clickEditEntry } from './edit-entry';
 
 /*
  * The import wizard against the scripted registries in fake-hass.mjs: two
@@ -9,7 +10,7 @@ import { expect, test, type Page } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByRole('button', { name: /Desk lamp/ })).toBeVisible();
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	// a setup-time action, so it lives in the settings sheet rather than the edit bar
 	await page.getByRole('button', { name: 'Settings', exact: true }).click();
 });

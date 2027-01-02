@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { clickEditEntry } from './edit-entry';
 
 /*
  * Editor validation and the entity picker: a card that cannot work without an
@@ -13,7 +14,7 @@ test.beforeEach(async ({ page, request }) => {
 	await page.goto('/');
 	await expect(page.getByRole('button', { name: /Desk lamp/ })).toBeVisible();
 	await page.evaluate(() => localStorage.removeItem('hearthRecentEntities'));
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 });
 
 test('a climate card without an entity keeps Add to page disabled and says why', async ({

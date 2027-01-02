@@ -123,9 +123,8 @@ test.describe('the shared fixture', () => {
 			'aria-current',
 			'page'
 		);
-		// the floating edit and screen buttons moved into the bar's More menu
-		await expect(page.getByRole('button', { name: 'Edit Hearth configuration' })).toHaveCount(0);
-		await expect(page.getByRole('button', { name: 'This screen' })).toHaveCount(0);
+		// the floating Settings button gives way to the bar's More menu
+		await expect(page.locator('.edit-entry')).toHaveCount(0);
 		await strip.getByRole('button', { name: 'More' }).click();
 		await expect(page.getByRole('button', { name: 'Edit dashboard' })).toBeInViewport();
 		await page.getByRole('button', { name: 'Screen settings' }).click();

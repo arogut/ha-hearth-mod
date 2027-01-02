@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { clickEditEntry } from './edit-entry';
 
 /* The to-do list card against the fake list in fake-hass.mjs. */
 
@@ -145,7 +146,7 @@ test('search lists the to-do list like any entity', async ({ page }) => {
 
 test('a tap on the list in edit mode opens the card editor', async ({ page, request }) => {
 	const card = await open(page);
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	// edit mode loads its editors first; a tap before that reaches nothing
 	await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
 	// inert passes the tap to the card slot, which opens the editor

@@ -38,7 +38,7 @@ test('with favorites on every screen, the sidebar leads to the starred entities'
 }) => {
 	writeFileSync(HEARTH_FILE, withSettings('favorites: all\n'));
 	await open(page);
-	const entry = page.getByRole('button', { name: 'Favorites' });
+	const entry = page.getByRole('button', { name: 'Favorites', exact: true });
 	await expect(entry).toHaveCount(0);
 
 	const sheet = await openLampPopup(page);

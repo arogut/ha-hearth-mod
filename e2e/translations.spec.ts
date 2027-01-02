@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { clickScreenEntry, menuButton } from './edit-entry';
 
 /*
  * Home Assistant's strings and Hearth's own live in separate files per
@@ -14,7 +15,7 @@ test.afterEach(() => writeFileSync(SETTINGS_FILE, SETTINGS_FIXTURE));
 async function openThisScreen(page: Page) {
 	await page.goto('/');
 	await expect(page.getByRole('button', { name: /Desk lamp/ })).toBeVisible();
-	await page.getByRole('button', { name: 'This screen' }).click();
+	await clickScreenEntry(page);
 	return page.getByRole('dialog', { name: 'This screen' });
 }
 
@@ -75,5 +76,5 @@ test('an unknown configured locale shows English and says so', async ({ page }) 
 	await page.goto('/');
 	await expect(page.getByRole('button', { name: /Desk lamp/ })).toBeVisible();
 	await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-	await expect(page.getByRole('button', { name: 'This screen' })).toBeVisible();
+	await expect(menuButton(page)).toBeVisible();
 });

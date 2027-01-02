@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { clickEditEntry } from './edit-entry';
 
 /* The chart card against the statistics fake-hass.mjs synthesizes. */
 
@@ -223,7 +224,7 @@ test('an unavailable entity shows its state in its chip and keeps its history', 
 test('a tap on a legend chip opens the card editor while editing', async ({ page }) => {
 	await page.goto('/');
 	await expect(climate(page).locator('path.line')).toHaveCount(2);
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await climate(page).locator('.legend-chip').first().click();
 	await expect(page.getByRole('dialog', { name: 'Edit card' })).toBeVisible();
 });
@@ -231,7 +232,7 @@ test('a tap on a legend chip opens the card editor while editing', async ({ page
 test('an entity added in the editor is drawn and saved', async ({ page }) => {
 	await page.goto('/');
 	await expect(climate(page).locator('path.line')).toHaveCount(2);
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page
 		.locator('.card-slot', { hasText: 'Climate' })
 		.getByRole('button', { name: 'Edit' })

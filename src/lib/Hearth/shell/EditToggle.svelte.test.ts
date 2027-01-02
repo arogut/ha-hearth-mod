@@ -29,7 +29,22 @@ function withLock(lock: Partial<HearthConfig>) {
 	hearthConfig.set({ ...structuredClone(DEFAULT_HEARTH_CONFIG), ...lock });
 }
 
-const toggle = () => screen.getByRole('button', { name: en.hearth_edit_configuration });
+const settings = () => screen.getByRole('button', { name: en.settings });
+const toggle = () => screen.getByRole('button', { name: en.hearth_edit_dashboard });
+
+async function renderMenu() {
+	render(EditToggle);
+	await fireEvent.click(settings());
+}
+
+// the menu fades in and out without motion, and jsdom has no Web Animations
+beforeEach(() => {
+	motion.set(0);
+	Element.prototype.animate ??= () =>
+		({ cancel() {}, finished: Promise.resolve() }) as unknown as Animation;
+});
+
+afterEach(() => motion.set(MOTION.base));
 
 // the server's revision, which startEditing checks before edit mode opens
 let serverRevision = 0;
@@ -57,9 +72,29 @@ describe('EditToggle', () => {
 		vi.useRealTimers();
 	});
 
-	it('enters edit mode on a tap without a lock', async () => {
+	it('keeps both entries behind one settings button', async () => {
 		withLock({});
 		render(EditToggle);
+		expect(screen.getAllByRole('button')).toEqual([settings()]);
+		expect(settings().getAttribute('aria-expanded')).toBe('false');
+
+		await fireEvent.click(settings());
+		expect(settings().getAttribute('aria-expanded')).toBe('true');
+		expect(toggle()).toBeTruthy();
+		expect(screen.getByRole('button', { name: en.hearth_screen_settings })).toBeTruthy();
+	});
+
+	it('leaves the screen settings free of the edit lock', async () => {
+		withLock({ edit_lock: 'pin', edit_pin: '2468' });
+		await renderMenu();
+		await fireEvent.click(screen.getByRole('button', { name: en.hearth_screen_settings }));
+		expect(get(screenSheetOpen)).toBe(true);
+		expect(screen.queryByLabelText(en.hearth_edit_pin)).toBeNull();
+	});
+
+	it('enters edit mode on a tap without a lock', async () => {
+		withLock({});
+		await renderMenu();
 		await fireEvent.click(toggle());
 		await waitFor(() => expect(get(hearthEditMode)).toBe(true));
 	});
@@ -67,8 +102,8 @@ describe('EditToggle', () => {
 	it('offers a newer saved revision before editing an old one', async () => {
 		withLock({ edit_lock: 'hold' });
 		serverRevision = 5;
+		await renderMenu();
 		vi.useFakeTimers();
-		render(EditToggle);
 		await fireEvent.pointerDown(toggle(), { button: 0 });
 		await act(() => vi.advanceTimersByTime(HOLD_MS));
 		vi.useRealTimers();
@@ -78,16 +113,17 @@ describe('EditToggle', () => {
 
 	it('opens This screen, also while the dashboard cannot be edited', async () => {
 		hearthLoadError.set('broken');
-		render(EditToggle);
-		expect(screen.queryByRole('button', { name: en.hearth_edit_configuration })).toBeNull();
-		await fireEvent.click(screen.getByRole('button', { name: en.hearth_this_screen }));
+		await renderMenu();
+		expect(screen.queryByRole('button', { name: en.hearth_edit_dashboard })).toBeNull();
+		await fireEvent.click(screen.getByRole('button', { name: en.hearth_screen_settings }));
 		expect(get(screenSheetOpen)).toBe(true);
+		expect(settings().getAttribute('aria-expanded')).toBe('false');
 	});
 
 	it('wants a 2-second hold under the hold lock and says so after a tap', async () => {
-		vi.useFakeTimers();
 		withLock({ edit_lock: 'hold' });
-		render(EditToggle);
+		await renderMenu();
+		vi.useFakeTimers();
 		await fireEvent.pointerDown(toggle(), { button: 0 });
 		await fireEvent.pointerUp(toggle());
 		await fireEvent.click(toggle());
@@ -103,9 +139,9 @@ describe('EditToggle', () => {
 	});
 
 	it('takes a keyboard hold too', async () => {
-		vi.useFakeTimers();
 		withLock({ edit_lock: 'hold' });
-		render(EditToggle);
+		await renderMenu();
+		vi.useFakeTimers();
 		await fireEvent.keyDown(toggle(), { key: 'Enter' });
 		await act(() => vi.advanceTimersByTime(HOLD_MS));
 		vi.useRealTimers();
@@ -114,7 +150,7 @@ describe('EditToggle', () => {
 
 	it('asks for the PIN under the PIN lock', async () => {
 		withLock({ edit_lock: 'pin', edit_pin: '2468' });
-		render(EditToggle);
+		await renderMenu();
 		await fireEvent.click(toggle());
 		const input = await screen.findByLabelText(en.hearth_edit_pin);
 		await fireEvent.input(input, { target: { value: '1111' } });
@@ -154,8 +190,8 @@ describe('EditToggle starting a session', () => {
 	}
 
 	async function startEditing() {
-		render(EditToggle);
-		await fireEvent.click(screen.getByRole('button', { name: en.hearth_edit_configuration }));
+		await renderMenu();
+		await fireEvent.click(toggle());
 	}
 
 	it('edits at once when the page holds the latest revision', async () => {
@@ -171,8 +207,9 @@ describe('EditToggle starting a session', () => {
 		vi.mocked(preloadEditMode).mockClear();
 		vi.mocked(preloadEditMode).mockImplementation(() => new Promise((done) => (loaded = done)));
 		render(EditToggle);
-		await fireEvent.pointerEnter(toggle());
+		await fireEvent.pointerEnter(settings());
 		expect(preloadEditMode).toHaveBeenCalled();
+		await fireEvent.click(settings());
 		await fireEvent.click(toggle());
 		await new Promise((resolve) => setTimeout(resolve, 10));
 		expect(get(hearthEditMode)).toBe(false);
@@ -183,7 +220,7 @@ describe('EditToggle starting a session', () => {
 	it('stays out of edit mode and says so when its code cannot load', async () => {
 		serverAt(3);
 		vi.mocked(preloadEditMode).mockImplementation(async () => false);
-		render(EditToggle);
+		await renderMenu();
 		await fireEvent.click(toggle());
 		expect(await screen.findByRole('alert')).toHaveProperty(
 			'textContent',
@@ -229,9 +266,8 @@ describe('EditToggle starting a session', () => {
 		const fetchMock = vi.fn(() => new Promise((resolve) => (answer = resolve)));
 		vi.stubGlobal('fetch', fetchMock);
 		await startEditing();
-		const toggle = screen.getByRole('button', { name: en.hearth_edit_configuration });
-		expect(toggle.getAttribute('aria-busy')).toBe('true');
-		await fireEvent.click(toggle);
+		expect(toggle().getAttribute('aria-busy')).toBe('true');
+		await fireEvent.click(toggle());
 		expect(fetchMock).toHaveBeenCalledOnce();
 		answer({ ok: true, json: async () => ({ revision: 3 }) });
 		await waitFor(() => expect(get(hearthEditMode)).toBe(true));
@@ -268,10 +304,6 @@ describe('EditToggle as the phone bar menu', () => {
 			'fetch',
 			vi.fn(async () => ({ ok: true, json: async () => ({ revision: 0, versions: [] }) }))
 		);
-		// the menu fades in and out without motion, and jsdom has no Web Animations
-		motion.set(0);
-		Element.prototype.animate ??= () =>
-			({ cancel() {}, finished: Promise.resolve() }) as unknown as Animation;
 	});
 
 	afterEach(() => {
@@ -280,7 +312,6 @@ describe('EditToggle as the phone bar menu', () => {
 		hearthConfig.set(structuredClone(DEFAULT_HEARTH_CONFIG));
 		hearthLoadError.set(null);
 		screenSheetOpen.set(false);
-		motion.set(MOTION.base);
 		vi.useRealTimers();
 	});
 

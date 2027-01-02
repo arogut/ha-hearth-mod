@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { clickScreenEntry } from './edit-entry';
+import { clickEditEntry, clickScreenEntry, menuButton } from './edit-entry';
 
 /* Settings one screen keeps for itself, and the lock in front of edit mode. */
 
@@ -84,7 +84,7 @@ test('This screen opens without edit mode and keeps its choices in this browser'
 	page
 }) => {
 	await open(page);
-	await page.getByRole('button', { name: 'This screen' }).click();
+	await clickScreenEntry(page);
 	const sheet = page.getByRole('dialog', { name: 'This screen' });
 	await expect(sheet.getByText('Stored in this browser only')).toBeVisible();
 	await expect(editBarSave(page)).toHaveCount(0);
@@ -97,7 +97,7 @@ test('This screen opens without edit mode and keeps its choices in this browser'
 	await page.waitForFunction(() => !history.state?.hearthLayer);
 
 	await page.reload();
-	await page.getByRole('button', { name: 'This screen' }).click();
+	await clickScreenEntry(page);
 	await expect(sheet.getByRole('switch', { name: 'Keep screen awake' })).toHaveAttribute(
 		'aria-checked',
 		'false'
@@ -108,10 +108,11 @@ test('This screen opens without edit mode and keeps its choices in this browser'
 	);
 });
 
-test('a held corner opens This screen when ?menu=false hides the toggle', async ({ page }) => {
+test('a held corner opens This screen when ?menu=false hides the Settings button', async ({
+	page
+}) => {
 	await open(page, '/?menu=false');
-	await expect(page.getByRole('button', { name: 'Edit Hearth configuration' })).toHaveCount(0);
-	await expect(page.getByRole('button', { name: 'This screen' })).toHaveCount(0);
+	await expect(menuButton(page)).toHaveCount(0);
 	const viewport = page.viewportSize()!;
 	await page.mouse.move(8, viewport.height - 8);
 	await page.mouse.down();
@@ -128,7 +129,8 @@ test.describe('edit lock', () => {
 	test('hold asks for a 2-second press before edit mode', async ({ page }) => {
 		writeFileSync(HEARTH_FILE, `${HEARTH_FIXTURE}edit_lock: hold\n`);
 		await open(page);
-		const toggle = page.getByRole('button', { name: 'Edit Hearth configuration' });
+		await menuButton(page).click();
+		const toggle = page.getByRole('button', { name: 'Edit dashboard' });
 		await toggle.click();
 		await expect(toggle).toContainText('Hold for 2 seconds to edit');
 		await expect(editBarSave(page)).toHaveCount(0);
@@ -143,7 +145,7 @@ test.describe('edit lock', () => {
 	test('a PIN lock opens edit mode only for the right PIN', async ({ page }) => {
 		writeFileSync(HEARTH_FILE, `${HEARTH_FIXTURE}edit_lock: pin\nedit_pin: '2468'\n`);
 		await open(page);
-		await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+		await clickEditEntry(page);
 		const prompt = page.getByRole('dialog', { name: 'Enter the edit PIN' });
 		await prompt.getByLabel('Edit PIN').fill('1111');
 		await prompt.getByRole('button', { name: 'Unlock' }).click();

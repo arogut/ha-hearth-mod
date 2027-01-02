@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { load as parseYaml } from 'js-yaml';
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
+import { clickEditEntry, menuButton } from './edit-entry';
 
 const FAKE_HASS = `http://127.0.0.1:${process.env.E2E_HASS_PORT ?? 8124}`;
 const HEARTH_FILE = new URL('./fixture/data/hearth.yaml', import.meta.url);
@@ -40,8 +41,8 @@ test.beforeEach(async ({ page, request }) => {
 	await expect(page.getByRole('button', { name: /Desk lamp/ })).toBeVisible();
 });
 
-test('the edit toggle sits inside the viewport', async ({ page }) => {
-	await expect(page.getByRole('button', { name: 'Edit Hearth configuration' })).toBeInViewport();
+test('the Settings button sits inside the viewport', async ({ page }) => {
+	await expect(menuButton(page)).toBeInViewport();
 });
 
 test('serves Hearth branding at the root and has no alternate dashboard route', async ({
@@ -177,14 +178,14 @@ test('the dashboard loads without the edit bar and drag code', async ({ page }) 
 	expect(loaded('hearth_copy_edits')).toBe(false);
 	expect(loaded('Sortable: Cannot mount plugin')).toBe(false);
 
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
 	await expect.poll(() => loaded('hearth_copy_edits')).toBe(true);
 	await expect.poll(() => loaded('Sortable: Cannot mount plugin')).toBe(true);
 });
 
 test('edit mode loads the card editor on demand', async ({ page }) => {
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page
 		.locator('.card-slot', { hasText: 'Lights' })
 		.getByRole('button', { name: 'Edit' })
@@ -197,7 +198,7 @@ test('edit mode loads the card editor on demand', async ({ page }) => {
 });
 
 async function openCardEditor(page: Page, title: string) {
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page
 		.locator('.card-slot', { hasText: title })
 		.getByRole('button', { name: 'Edit' })
@@ -206,7 +207,7 @@ async function openCardEditor(page: Page, title: string) {
 }
 
 test('the edit chip names the card it opens', async ({ page }) => {
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.getByRole('button', { name: 'Edit Readings', exact: true }).click();
 	const sheet = page.getByRole('dialog', { name: 'Edit card' });
 	await expect(sheet.getByLabel('Title')).toHaveValue('Readings');
@@ -233,7 +234,7 @@ test('the entity picker is driven from the keyboard', async ({ page }) => {
 });
 
 test('adds a card and a widget from the galleries', async ({ page }) => {
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.getByRole('button', { name: 'Add card' }).click();
 	const cardSheet = page.getByRole('dialog', { name: 'Add card' });
 	await expect(cardSheet).toBeVisible();
@@ -262,7 +263,10 @@ test.describe('saving', () => {
 		writeFileSync(HEARTH_FILE, HEARTH_FIXTURE.replace('version: 5', 'version: 4'));
 		await page.reload();
 		await expect(page.getByText(/configuration version 4 is unsupported/)).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Edit Hearth configuration' })).toHaveCount(0);
+		// the screen settings still open; only editing is gone
+		await menuButton(page).click();
+		await expect(page.getByRole('button', { name: 'Screen settings' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Edit dashboard' })).toHaveCount(0);
 		expect(readFileSync(HEARTH_FILE, 'utf8')).toContain('version: 4');
 	});
 

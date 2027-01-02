@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 /*
  * Edit and screen settings share one menu. Settings opens it at the rail's foot
@@ -14,6 +14,8 @@ export function menuButton(page: Page) {
 export async function clickEditEntry(page: Page) {
 	await menuButton(page).click();
 	await page.locator('.menu .edit-toggle').click();
+	// open until edit mode has loaded, and its buttons would match "Settings" too
+	await expect(page.locator('.menu')).toBeHidden();
 }
 
 export async function clickScreenEntry(page: Page) {

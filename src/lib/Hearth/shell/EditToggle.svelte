@@ -64,6 +64,8 @@
 		if ($hearthEditMode) return;
 		if (!loaded) {
 			loadFailed = true;
+			// the PIN prompt closed the menu, and the error shows inside it
+			menuOpen = true;
 			clearTimeout(loadFailedTimer);
 			loadFailedTimer = setTimeout(() => (loadFailed = false), 4000);
 			return;

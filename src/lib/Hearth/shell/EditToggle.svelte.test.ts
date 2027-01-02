@@ -230,6 +230,19 @@ describe('EditToggle starting a session', () => {
 		expect(toggle().getAttribute('aria-busy')).toBe('false');
 	});
 
+	it('reopens the menu with the error when loading fails after the PIN', async () => {
+		withLock({ edit_lock: 'pin', edit_pin: '2468' });
+		serverAt(3);
+		vi.mocked(preloadEditMode).mockImplementation(async () => false);
+		await startEditing();
+		const input = await screen.findByLabelText(en.hearth_edit_pin);
+		await fireEvent.input(input, { target: { value: '2468' } });
+		await fireEvent.submit(input.closest('form')!);
+		expect(await screen.findByText(en.hearth_could_not_load_component)).toBeTruthy();
+		expect(toggle()).toBeTruthy();
+		expect(get(hearthEditMode)).toBe(false);
+	});
+
 	it('edits at once when the server cannot say', async () => {
 		serverAt(null);
 		await startEditing();

@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { clickEditEntry, menuButton } from '../edit-entry';
 
 /*
  * The six walkthrough tasks from the review plan, scripted. Each task counts
@@ -67,7 +68,7 @@ test('2. current temperature and its day', async ({ page }) => {
 });
 
 test('3. add a garage page with two switches, save', async ({ page }) => {
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.getByRole('button', { name: 'Add page' }).first().click();
 	const pageSheet = page.getByRole('dialog', { name: 'Add page' });
 	await pageSheet.getByLabel('Name').fill('Garage');
@@ -92,7 +93,7 @@ test('3. add a garage page with two switches, save', async ({ page }) => {
 });
 
 test('4. rename a card, undo, cancel without saving', async ({ page }) => {
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page
 		.locator('.card-slot', { hasText: 'Lights' })
 		.getByRole('button', { name: 'Edit' })
@@ -104,11 +105,11 @@ test('4. rename a card, undo, cancel without saving', async ({ page }) => {
 	await page.getByRole('button', { name: 'Undo' }).click();
 	await expect(page.getByText('Lamps')).toBeHidden();
 	await page.locator('.edit-bar').getByRole('button', { name: 'Cancel' }).click();
-	await expect(page.getByRole('button', { name: 'Edit Hearth configuration' })).toBeVisible();
+	await expect(menuButton(page)).toBeVisible();
 });
 
 test('5. preview the night theme and come back', async ({ page }) => {
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.locator('.edit-bar').getByRole('button', { name: 'Theme' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Theme' });
 	await sheet.getByRole('button', { name: /Night/ }).click();

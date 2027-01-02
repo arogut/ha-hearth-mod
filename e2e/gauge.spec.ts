@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type APIRequestContext } from '@playwright/test';
+import { clickEditEntry } from './edit-entry';
 
 /* The gauge card against the fake sensors in fake-hass.mjs. */
 
@@ -75,7 +76,7 @@ test('an unavailable sensor shows its state on an empty track', async ({ page, r
 test('a segment added in the editor colors the preview arc and is saved', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByRole('button', { name: 'Humidity, 47%' })).toBeVisible();
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page
 		.locator('.card-slot', { hasText: 'Humidity' })
 		.getByRole('button', { name: 'Edit' })

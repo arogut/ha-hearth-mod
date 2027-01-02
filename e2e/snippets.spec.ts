@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { clickEditEntry } from './edit-entry';
 
 /*
  * Single items as YAML: a card edited in its YAML view, a card copied from
@@ -54,7 +55,7 @@ test.afterEach(() => writeFileSync(HEARTH_FILE, HEARTH_FIXTURE));
 async function startEditing(page: Page) {
 	await page.goto('/');
 	await expect(page.getByRole('button', { name: /Desk lamp/ })).toBeVisible();
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
 }
 

@@ -86,7 +86,7 @@ The Home Assistant app sets `HASS_URL` itself. For direct-port access, set its H
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `?room=<id>`      | Open the page with this id. Hearth keeps the current page in the address, so copy it from there.                                                                                   |
 | `?theme=<preset>` | Show a built-in theme without saving it: `hearth`, `paper`, `slate`, `void`, `glass`, `forest`, `plum`, `muted`, `winter`, `spring`, `autumn` or `holiday`. Ignored while editing. |
-| `?menu=false`     | Hide the Edit Hearth configuration and This screen buttons, for wall tablets. See [This screen](#this-screen) for the way back in.                                                 |
+| `?menu=false`     | Hide the Settings button, and More on phones, for wall tablets. See [This screen](#this-screen) for the way back in.                                                               |
 | `?device=<name>`  | Name this screen, so [alerts](alerts.md#home-assistant-events) can target it.                                                                                                      |
 
 These change presentation only. They are not access controls.
@@ -145,17 +145,17 @@ The This screen section of Settings keeps these per browser, in local storage:
 
 Each row except Device name, Presence sensor and Pixel shifting starts with a Dashboard tag: it shows the shared value from `hearth.yaml` or `configuration.yaml` and follows it until you pick another one. A row with a value of its own is tagged This screen, and Reset to dashboard under its label goes back to the shared value. A scale picked here also applies at 900 px and narrower unless that row has a value of its own; that row is then tagged Interface scale. Clearing site data, or a kiosk browser that wipes storage, returns the screen to the shared values.
 
-Outside edit mode, the button next to Edit Hearth configuration opens Settings with only this section. With `?menu=false` both buttons are hidden; press and hold the bottom-left corner of the screen for 2 seconds instead. The corner works only with `?menu=false`, since the buttons sit there otherwise. In edit mode it is the first section of Settings.
+Outside edit mode, the Settings button at the foot of the sidebar opens a menu with Edit dashboard and Screen settings; on phones the menu is behind More in the bottom bar. Screen settings opens Settings with only this section. With `?menu=false` the button is hidden; press and hold the bottom-left corner of the screen for 2 seconds to open this section instead. The corner works only with `?menu=false`, since the button sits there otherwise. In edit mode it is the first section of Settings.
 
 ## Edit lock
 
-A wall tablet takes stray taps. Settings > Wall display > Edit lock makes the edit button harder to hit by accident:
+A wall tablet takes stray taps. Settings > Wall display > Edit lock makes Edit dashboard, in the menu of the Settings button, harder to hit by accident. Screen settings in the same menu stays open to everyone:
 
-| `edit_lock` | Effect                                                |
-| ----------- | ----------------------------------------------------- |
-| unset       | A tap opens edit mode.                                |
-| `hold`      | The button has to be pressed and held for 2 seconds.  |
-| `pin`       | The button asks for `edit_pin`, 4 to 8 digits, first. |
+| `edit_lock` | Effect                                               |
+| ----------- | ---------------------------------------------------- |
+| unset       | A tap on Edit dashboard opens edit mode.             |
+| `hold`      | The entry has to be pressed and held for 2 seconds.  |
+| `pin`       | The entry asks for `edit_pin`, 4 to 8 digits, first. |
 
 ```yaml
 edit_lock: pin
@@ -164,7 +164,7 @@ edit_pin: '0815'
 
 Quote the PIN in YAML. Unquoted, YAML reads it as a number and drops any leading zero, so Hearth reports an unquoted PIN as an error. A `pin` lock without a valid `edit_pin` asks for a hold instead.
 
-With `hold`, a tap only shows "Hold for 2 seconds to edit". Keep a finger or the mouse button down on the edit button until the bar along its foot fills. Holding Enter or Space works too.
+With `hold`, a tap only shows "Hold for 2 seconds to edit". Keep a finger or the mouse button down on Edit dashboard until the bar along its foot fills. Holding Enter or Space works too.
 
 This protects against accidents, not people. The PIN is sent to every browser with the rest of the dashboard, and anyone who can reach Hearth can still change `hearth.yaml`. See the security note in the README.
 

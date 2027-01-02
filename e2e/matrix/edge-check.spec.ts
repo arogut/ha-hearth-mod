@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { clickEditEntry } from '../edit-entry';
 
 const OUT = 'matrix-output/edge-check';
 
@@ -48,7 +49,7 @@ test('the setting removes the bands entirely', async ({ page }) => {
 	await page.waitForSelector('.frame');
 	await page.addStyleTag({ content: BUSY_BACKDROP });
 
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.getByRole('button', { name: 'Settings' }).first().click();
 	const toggle = page.getByRole('switch', { name: 'Scroll edge blur' });
 	await expect(toggle).toBeChecked();

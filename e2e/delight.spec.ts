@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type APIRequestContext } from '@playwright/test';
+import { clickEditEntry } from './edit-entry';
 
 const FAKE_HASS = `http://127.0.0.1:${process.env.E2E_HASS_PORT ?? 8124}`;
 const HEARTH_FILE = new URL('./fixture/data/hearth.yaml', import.meta.url);
@@ -67,7 +68,7 @@ test('a running fan spins its tile icon until it stops', async ({ page, request 
 		'glow'
 	);
 	// editing holds the animation still without dropping it
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await expect(page.locator('html')).toHaveAttribute('data-tile-motion', 'paused');
 	await page.getByRole('button', { name: 'Cancel' }).click();
 	await expect(page.locator('html')).not.toHaveAttribute('data-tile-motion');

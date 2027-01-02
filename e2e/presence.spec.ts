@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
+import { clickScreenEntry } from './edit-entry';
 
 const FAKE_HASS = `http://127.0.0.1:${process.env.E2E_HASS_PORT ?? 8124}`;
 const SENSOR = 'binary_sensor.motion';
@@ -15,7 +16,7 @@ test('a presence sensor keeps the screen black while nobody is around', async ({
 }) => {
 	await page.goto('/');
 	await expect(page.getByRole('button', { name: /Desk lamp/ })).toBeVisible();
-	await page.getByRole('button', { name: 'This screen', exact: true }).click();
+	await clickScreenEntry(page);
 	const sheet = page.getByRole('dialog', { name: 'This screen' });
 	const field = sheet.getByLabel('Presence sensor', { exact: true });
 	await field.fill(SENSOR);
@@ -59,7 +60,7 @@ test('the settings show what the sensor reads, and a dimmed sleep screen replace
 	);
 	await page.goto('/');
 	await expect(page.getByRole('button', { name: /Desk lamp/ })).toBeVisible();
-	await page.getByRole('button', { name: 'This screen', exact: true }).click();
+	await clickScreenEntry(page);
 	const sheet = page.getByRole('dialog', { name: 'This screen' });
 	await expect(sheet.getByText(/^Now: someone is around, changed/)).toBeVisible();
 	await sheet.getByLabel('While nobody is around').selectOption('dim');

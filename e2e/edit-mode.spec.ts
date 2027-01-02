@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { clickEditEntry, menuButton } from './edit-entry';
 
 /*
  * Edit-mode sweep: every card and widget type goes through its gallery entry,
@@ -92,7 +93,7 @@ test.setTimeout(120_000);
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByRole('button', { name: /Desk lamp/ })).toBeVisible();
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 });
 
 test('every card type opens its editor and lands on the page', async ({ page }) => {
@@ -177,7 +178,7 @@ test('pages, stacks and the settings sheets open and close', async ({ page }) =>
 	await page.getByRole('button', { name: 'Redo' }).click();
 	await page.getByRole('button', { name: 'Cancel', exact: true }).click();
 	await page.getByRole('alertdialog').getByRole('button', { name: 'Discard' }).click();
-	await expect(page.getByRole('button', { name: 'Edit Hearth configuration' })).toBeVisible();
+	await expect(menuButton(page)).toBeVisible();
 	expect(errors).toEqual([]);
 });
 

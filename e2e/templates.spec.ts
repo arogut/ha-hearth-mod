@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { clickEditEntry } from './edit-entry';
 
 /* Template cards and templated tile text, rendered by the fake render_template. */
 
@@ -66,7 +67,7 @@ test('a failing template stays quiet on the dashboard and explains itself in edi
 	await expect(card).toContainText('-');
 	await expect(card).not.toContainText('UndefinedError');
 
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await expect(card).toContainText("Template error: UndefinedError: 'undefined_function'");
 });
 

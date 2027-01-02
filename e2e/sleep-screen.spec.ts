@@ -50,7 +50,7 @@ async function mockMapServices(
 }
 
 async function previewRadar(page: Page) {
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.getByRole('button', { name: 'Settings', exact: true }).click();
 	const sheet = page.getByRole('dialog', { name: 'Settings' });
 	await sheet.getByLabel('Background', { exact: true }).selectOption('radar');
@@ -71,7 +71,7 @@ test.beforeEach(async ({ page, request }) => {
 
 test('previews the sleep screen over a weather radar map and wakes on a tap', async ({ page }) => {
 	const { radarTiles, basemapTiles, basemapReferers } = await mockMapServices(page);
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.getByRole('button', { name: 'Settings', exact: true }).click();
 	const sheet = page.getByRole('dialog', { name: 'Settings' });
 	await sheet.getByLabel('Background', { exact: true }).selectOption('radar');
@@ -131,7 +131,7 @@ test('an alert from Home Assistant wakes the radar sleep screen', async ({ page,
 test('falls back to a plain sleep screen when the radar is unreachable', async ({ page }) => {
 	await page.route('https://api.rainviewer.com/**', (route) => route.abort('internetdisconnected'));
 	await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.getByRole('button', { name: 'Settings', exact: true }).click();
 	const sheet = page.getByRole('dialog', { name: 'Settings' });
 	await sheet.getByLabel('Background', { exact: true }).selectOption('radar');
@@ -226,7 +226,7 @@ test('photos added in the settings play in the preview', async ({ page, request 
 		)
 	);
 	try {
-		await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+		await clickEditEntry(page);
 		await page.getByRole('button', { name: 'Settings', exact: true }).click();
 		const sheet = page.getByRole('dialog', { name: 'Settings' });
 		await sheet.getByLabel('Background', { exact: true }).selectOption('photos');
@@ -294,7 +294,7 @@ test('the now playing sleep screen shows the track while music plays', async ({
 test('customizes clock layout and placement, previews it and hides only the clock', async ({
 	page
 }) => {
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.getByRole('button', { name: 'Settings', exact: true }).click();
 	const sheet = page.getByRole('dialog', { name: 'Settings' });
 	const live = sheet.getByRole('img', { name: 'Live preview', exact: true });
@@ -349,7 +349,7 @@ test('the clock size still applies to a stacked clock with seconds', async ({ pa
 	);
 	await page.reload();
 	await expect(page.getByRole('button', { name: /Desk lamp/ })).toBeVisible();
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.getByRole('button', { name: 'Settings', exact: true }).click();
 	const sheet = page.getByRole('dialog', { name: 'Settings' });
 	const clock = sheet.getByRole('img', { name: 'Live preview', exact: true }).locator('.clock');

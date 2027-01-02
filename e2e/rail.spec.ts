@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { clickEditEntry, menuButton } from './edit-entry';
 
 /*
  * Sidebar placement on a wide screen: one rail on either side, one on each,
@@ -61,9 +62,7 @@ test('a right rail sits after the page and takes the edit toggle along', async (
 	await expect(page.locator('.rail-scroll [data-id="clock"]')).toBeVisible();
 	await expect(page.getByRole('navigation', { name: 'Pages' })).toBeHidden();
 
-	const toggle = (await page
-		.getByRole('button', { name: 'Edit Hearth configuration' })
-		.boundingBox())!;
+	const toggle = (await menuButton(page).boundingBox())!;
 	expect(toggle.x).toBeGreaterThan(640);
 });
 
@@ -83,7 +82,7 @@ test('two rails each hold their own widgets and a new widget joins the rail it c
 	expect(left!.x).toBeLessThan(main.x);
 	expect(right!.x).toBeGreaterThan(main.x + main.width - 40);
 
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await rails.nth(1).getByRole('button', { name: 'Add widget' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Add widget' });
 	await sheet.getByRole('option', { name: /^Section label\b/ }).click();
@@ -138,7 +137,7 @@ test('a phone folds both rails into the page and drops a hidden one', async ({ p
 
 test('the settings sheet switches the layout live', async ({ page }) => {
 	await open(page);
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.getByRole('button', { name: 'Settings' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Settings' });
 	const select = sheet.getByLabel('Sidebar', { exact: true });
@@ -156,7 +155,7 @@ test('the settings sheet switches the layout live', async ({ page }) => {
 test('dragging a widget onto the other rail moves it there', async ({ page }) => {
 	writeRail('both', 'right');
 	await open(page);
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	const rails = page.locator('.rail-scroll');
 	await dragWidget(
 		page,
@@ -204,7 +203,7 @@ rail:
 
 test('the position and a widget side survive a save and reload', async ({ page }) => {
 	await open(page);
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.getByRole('button', { name: 'Settings' }).click();
 	await page
 		.getByRole('dialog', { name: 'Settings' })
@@ -234,7 +233,7 @@ test('the position and a widget side survive a save and reload', async ({ page }
 test('a widget keeps its side through a switch to one rail and back', async ({ page }) => {
 	writeRail('both', 'right');
 	await open(page);
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.getByRole('button', { name: 'Settings' }).click();
 	const select = page
 		.getByRole('dialog', { name: 'Settings' })
@@ -255,6 +254,6 @@ test('outside the editor an empty one of two rails gives its column to the page'
 	writeFileSync(HEARTH_FILE, HEARTH_FIXTURE.replace('rail:\n', 'rail_position: both\nrail:\n'));
 	await open(page);
 	await expect(page.locator('.rail-scroll')).toHaveCount(1);
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await expect(page.locator('.rail-scroll')).toHaveCount(2);
 });

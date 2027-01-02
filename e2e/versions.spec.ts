@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { clickEditEntry, menuButton } from './edit-entry';
 
 /*
  * The YAML editor's file transfer and the saved versions behind it. A save is
@@ -10,7 +11,7 @@ import { expect, test } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByRole('button', { name: /Desk lamp/ })).toBeVisible();
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 });
 
 /** The document the fixture server saves to, watched for writes a test forbids. */
@@ -62,9 +63,9 @@ test('loads an imported file into the editor without applying it', async ({ page
 test('shows a saved version against the dashboard and restores it', async ({ page }) => {
 	// the save leaves the page list of this moment behind as a version
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByRole('button', { name: 'Edit Hearth configuration' })).toBeVisible();
+	await expect(menuButton(page)).toBeVisible();
 
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.getByRole('button', { name: 'Settings', exact: true }).click();
 	await page.getByRole('button', { name: 'Versions' }).click();
 
@@ -130,8 +131,8 @@ test('a restore leaves no draft behind for the next configuration edit', async (
 	await pageSheet.getByLabel('Name').fill('Garage');
 	await pageSheet.getByRole('button', { name: 'Done' }).click();
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByRole('button', { name: 'Edit Hearth configuration' })).toBeVisible();
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await expect(menuButton(page)).toBeVisible();
+	await clickEditEntry(page);
 
 	const dialog = await openYamlEditor(page);
 	await dialog.locator('.cm-content').click();

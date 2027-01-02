@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { clickEditEntry } from './edit-entry';
 
 /*
  * The add-card gallery: grouped types beside a preview of the selected one,
@@ -9,7 +10,7 @@ import { expect, test } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByRole('button', { name: /Desk lamp/ })).toBeVisible();
-	await page.getByRole('button', { name: 'Edit Hearth configuration' }).click();
+	await clickEditEntry(page);
 	await page.getByRole('button', { name: 'Add card' }).click();
 });
 
